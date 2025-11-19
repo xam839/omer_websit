@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع حديث - صفحة واحدة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/SplitText.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Primary Colors */
+            --primary: #1a3a52;           /* Deep Navy */
+            --secondary: #2d8c8a;         /* Teal */
+            --accent: #ff7659;            /* Coral */
+            
+            /* Background Colors */
+            --bg-light: #f5f7fa;          /* Light Gray */
+            --bg-medium: #e8ecf1;         /* Medium Gray */
+            --bg-white: #ffffff;          /* White */
+            
+            /* Text Colors */
+            --text-dark: #2c3e50;         /* Dark Text */
+            --text-light: #ffffff;        /* White Text */
+            --text-muted: #6c7a89;        /* Muted Gray Text */
+            
+            /* State Colors */
+            --hover-primary: #14314a;     /* Darker Navy */
+            --hover-secondary: #257d7b;   /* Darker Teal */
+            --hover-accent: #e66647;      /* Darker Coral */
+            
+            /* Border Colors */
+            --border-light: #e8ecf1;
+            --border-medium: #d0d7de;
+            
+            /* Shadow Colors */
+            --shadow-sm: rgba(26, 58, 82, 0.08);
+            --shadow-md: rgba(26, 58, 82, 0.15);
+            --shadow-lg: rgba(26, 58, 82, 0.25);
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #1a3a52 0%, #2d8c8a 100%);
+            --gradient-accent: linear-gradient(135deg, #2d8c8a 0%, #ff7659 100%);
+            --gradient-subtle: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(245, 247, 250, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo img {
+            max-height: 30px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            position: relative;
+            overflow: hidden;
+            padding: 8rem 2rem 4rem;
+        }
+
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            filter: blur(30px);
+            opacity: 0.7;
+            animation: canvasAppear 2s ease forwards;
+        }
+
+        @keyframes canvasAppear {
+            to {
+                filter: blur(0px);
+                opacity: 1;
+            }
+        }
+
+        .hero-gradient-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 50%, rgba(0,0,0,0.2) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(45, 140, 138, 0.15) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.1s both;
+        }
+
+        .badge-label {
+            font-size: 0.65rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .badge-dot {
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+        }
+
+        .badge-text {
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-features {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.7);
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .hero-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-dot {
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: var(--bg-medium);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .btn {
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Tajawal', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--hover-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 118, 89, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-accent);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 4rem;
+            max-width: 800px;
+            margin-right: auto;
+            margin-left: auto;
+            opacity: 0.85;
+        }
+
+        .vision-section {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 6rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vision-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(45, 140, 138, 0.15) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vision-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .vision-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .vision-text {
+            text-align: center;
+            font-size: 1.3rem;
+            line-height: 2;
+            margin-bottom: 4rem;
+            max-width: 900px;
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+        .vision-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .vision-icon-box {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(45, 140, 138, 0.3);
+        }
+
+        .vision-icon-box:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--secondary);
+        }
+
+        .vision-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--secondary);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 2;
+            color: var(--text-dark);
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 30px var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 50px var(--shadow-md);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-accent);
+            border-radius: 15px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .counters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            background: var(--gradient-primary);
+            padding: 4rem 2rem;
+            border-radius: 30px;
+            margin-top: 3rem;
+        }
+
+        .counter-box {
+            text-align: center;
+            color: white;
+        }
+
+        .counter-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .counter-label {
+            font-size: 1.1rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 5px 30px var(--shadow-sm);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 60px var(--shadow-lg);
+        }
+
+        .service-card:hover .service-icon,
+        .service-card:hover .service-title,
+        .service-card:hover .service-description {
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .service-card:hover .service-icon {
+            background: white;
+            color: var(--accent);
+        }
+
+        .service-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .service-description {
+            color: var(--text-dark);
+            line-height: 1.8;
+            transition: all 0.3s ease;
+        }
+
+        .products-section {
+            background: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 5px 30px var(--shadow-sm);
+            transition: all 0.3s ease;
+            border: 2px solid var(--border-light);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 50px var(--shadow-md);
+            border-color: var(--secondary);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            background: var(--gradient-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(45, 140, 138, 0.08) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .product-image i {
+            font-size: 5rem;
+            color: var(--secondary);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover .product-image i {
+            transform: scale(1.1);
+            color: var(--primary);
+        }
+
+        /* For actual images with transparent backgrounds */
+        .product-image img {
+            max-width: 85%;
+            max-height: 85%;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 5px 15px rgba(45, 140, 138, 0.2));
+            transition: all 0.4s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.08) translateY(-5px);
+            filter: drop-shadow(0 10px 25px rgba(45, 140, 138, 0.4));
+        }
+
+        .product-content {
+            padding: 2rem;
+            background: white;
+            position: relative;
+        }
+
+        .product-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-accent);
+        }
+
+        .product-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .product-description {
+            color: var(--text-dark);
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+
+        /* Projects Carousel Section */
+        .projects-carousel-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        .projects-carousel {
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            border-radius: 30px;
+        }
+
+        .project-slide {
+            min-width: 100%;
+            display: none;
+            animation: fadeIn 0.6s ease;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px var(--shadow-md);
+        }
+
+        .project-slide.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .project-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            height: 500px;
+        }
+
+        .project-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .project-slide:hover .project-img {
+            transform: scale(1.1);
+        }
+
+        .project-number {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .project-content {
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .project-category {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: var(--gradient-accent);
+            color: white;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            align-self: flex-start;
+        }
+
+        .project-name {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .project-desc {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            opacity: 0.85;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: var(--bg-light);
+            border: 2px solid var(--secondary);
+            color: var(--text-dark);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .tag i {
+            font-size: 1rem;
+            color: var(--secondary);
+        }
+
+        .tag:hover i {
+            color: white;
+        }
+
+        /* Carousel Navigation */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 10px 30px var(--shadow-md);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .carousel-btn:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev-btn {
+            right: -30px;
+        }
+
+        .next-btn {
+            left: -30px;
+        }
+
+        /* Carousel Dots */
+        .carousel-dots {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #ddd;
+            border-radius: 50%;
+            margin: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot:hover {
+            background: var(--secondary);
+            transform: scale(1.2);
+        }
+
+        .dot.active {
+            background: var(--secondary);
+            width: 40px;
+            border-radius: 10px;
+        }
+
+        /* Projects Stats */
+        .projects-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 5rem;
+            padding: 3rem;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px var(--shadow-sm);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: var(--bg-light);
+            transform: translateY(-10px);
+        }
+
+        .stat-item i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+
+        /* Responsive Design for Projects */
+        @media (max-width: 968px) {
+            .project-slide.active {
+                grid-template-columns: 1fr;
+            }
+
+            .project-image-wrapper {
+                height: 350px;
+            }
+
+            .project-content {
+                padding: 2.5rem;
+            }
+
+            .project-name {
+                font-size: 1.5rem;
+            }
+
+            .carousel-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .prev-btn {
+                right: 10px;
+            }
+
+            .next-btn {
+                left: 10px;
+            }
+
+            .projects-stats {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 2rem;
+            }
+        }
+
+        .why-section {
+            background: white;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .why-item {
+            display: flex;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: 20px;
+            border-right: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .why-item:hover {
+            transform: translateX(-10px);
+            box-shadow: 0 10px 40px var(--shadow-sm);
+        }
+
+        .why-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-accent);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .why-content h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .why-content p {
+            color: var(--text-dark);
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+
+        .clients-section {
+            background: var(--bg-medium);
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .client-box {
+            background: white;
+            height: 150px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 20px var(--shadow-sm);
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        .client-box img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            filter: grayscale(100%);
+            transition: all 0.3s ease;
+        }
+
+        .client-box:hover {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px var(--shadow-md);
+        }
+
+        .client-box:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+
+        .maintenance-section {
+            background: var(--gradient-primary);
+            color: #f5f7fa;
+        }
+
+        .maintenance-section .section-title {
+            color: #f5f7fa;
+        }
+
+        .maintenance-section .section-subtitle {
+            color: #f5f7fa;
+        }
+
+        .maintenance-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .maintenance-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 3rem;
+            border-radius: 25px;
+            border: 1px solid rgba(45, 140, 138, 0.3);
+        }
+
+        .maintenance-box h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #f5f7fa;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .maintenance-box ul {
+            list-style: none;
+        }
+
+        .maintenance-box li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #f5f7fa;
+        }
+
+        .maintenance-box li i {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .maintenance-cta {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .contact-section {
+            background: var(--bg-light);
+        }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-form {
+            background: white;
+            padding: 3rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 50px var(--shadow-sm);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: 15px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 30px var(--shadow-sm);
+        }
+
+        .contact-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-accent);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .contact-details h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .contact-details p {
+            color: var(--text-dark);
+            opacity: 0.85;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 450px;
+            border-radius: 25px;
+            overflow: hidden;
+            margin-top: 3rem;
+            position: relative;
+            box-shadow: 0 10px 50px var(--shadow-md);
+            border: 3px solid white;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(0%) contrast(100%);
+            transition: all 0.3s ease;
+        }
+
+        .map-container:hover iframe {
+            filter: grayscale(0%) contrast(110%);
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px var(--shadow-md);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .map-overlay:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 35px var(--shadow-lg);
+        }
+
+        .map-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .map-info i {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .map-info h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .map-info p {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            opacity: 0.7;
+            margin: 0;
+        }
+
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 1rem;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+            transform: translateX(-5px);
+        }
+
+        .footer-links li i {
+            margin-left: 0.5rem;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .social-icon:hover {
+            background: var(--secondary);
+            transform: translateY(-5px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                right: 0;
+                width: 100%;
+                background: var(--primary);
+                flex-direction: column;
+                padding: 2rem;
+                gap: 1rem;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+
+            .maintenance-content {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 4rem 1.5rem;
+            }
+
+            .products-grid,
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-slide.active {
+                grid-template-columns: 1fr;
+            }
+
+            .project-image-wrapper {
+                height: 300px;
+            }
+
+            .project-content {
+                padding: 2rem;
+            }
+
+            .project-name {
+                font-size: 1.4rem;
+            }
+
+            .carousel-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .prev-btn {
+                right: 5px;
+            }
+
+            .next-btn {
+                left: 5px;
+            }
+
+            .projects-stats {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 1.5rem;
+                gap: 1rem;
+            }
+
+            .stat-item {
+                padding: 1rem;
+            }
+
+            .stat-item i {
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .map-container {
+                height: 350px;
+            }
+
+            .map-overlay {
+                top: 10px;
+                right: 10px;
+                padding: 1rem 1.5rem;
+            }
+
+            .map-info i {
+                font-size: 1.5rem;
+            }
+
+            .map-info h4 {
+                font-size: 1rem;
+            }
+
+            .map-info p {
+                font-size: 0.85rem;
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="/static/img/FULL-LOGO-NAVY.png" alt="">
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#hero">الرئيسية</a></li>
+                <li><a href="#vision">الرؤية</a></li>
+                <li><a href="#about">من نحن</a></li>
+                <li><a href="#services">خدماتنا</a></li>
+                <li><a href="#products">منتجاتنا</a></li>
+                <li><a href="#projects">مشاريعنا</a></li>
+                <li><a href="#contact">تواصل معنا</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="hero">
+        <!-- Three.js Canvas Background -->
+        <canvas id="shader-canvas" class="hero-canvas"></canvas>
+        
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-label">جديد</span>
+                <span class="badge-dot"></span>
+                <span class="badge-text">تقنية متقدمة</span>
+            </div>
+            
+            <h1 class="hero-title">رواد تصنيع أفران الدهان الصناعية في المملكة</h1>
+            <p class="hero-subtitle">خبرة 22 عاماً في تصنيع وصيانة أفران الدهان الحرارية بأعلى معايير الجودة والأمان</p>
+            <div class="hero-buttons">
+                <a href="#contact" class="btn btn-primary">
+                    <i class="fas fa-rocket"></i>
+                    ابدأ الآن
+                </a>
+                <a href="#about" class="btn btn-secondary">
+                    <i class="fas fa-compass"></i>
+                    اكتشف المزيد
+                </a>
+            </div>
+            
+            <ul class="hero-features">
+                <li><span class="feature-dot"></span>جودة عالمية</li>
+                <li><span class="feature-dot"></span>خبرة 22 عاماً</li>
+                <li><span class="feature-dot"></span>200+ مشروع</li>
+            </ul>
+        </div>
+        
+        <div class="hero-gradient-overlay"></div>
+    </section>
+
+    <section class="vision-section reveal" id="vision">
+        <div class="vision-content">
+            <h2 class="vision-title">مساهمتنا في رؤية المملكة 2030</h2>
+            <p class="vision-text">نفخر بمساهمتنا في تحقيق رؤية المملكة 2030 من خلال التوطين الصناعي، وتوفير حلول محلية عالية الجودة، والمساهمة في تطوير القطاع الصناعي وتعزيز الاقتصاد الوطني</p>
+            
+            <div class="vision-icons">
+                <div class="vision-icon-box">
+                    <div class="vision-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <h3>التوطين الصناعي</h3>
+                    <p>تصنيع محلي بجودة عالمية يدعم الاقتصاد الوطني</p>
+                </div>
+                <div class="vision-icon-box">
+                    <div class="vision-icon">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h3>توظيف الكوادر الوطنية</h3>
+                    <p>تدريب وتأهيل المواهب السعودية في المجال الصناعي</p>
+                </div>
+                <div class="vision-icon-box">
+                    <div class="vision-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>تطوير القطاع الصناعي</h3>
+                    <p>المساهمة في نمو وتنويع الاقتصاد السعودي</p>
+                </div>
+                <div class="vision-icon-box">
+                    <div class="vision-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>الاستدامة البيئية</h3>
+                    <p>حلول صديقة للبيئة تحافظ على الموارد الطبيعية</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section reveal" id="about">
+        <h2 class="section-title">من نحن</h2>
+        <p class="section-subtitle">الرائدة في تصنيع أفران الدهان الحرارية في المملكة</p>
+        
+        <div class="about-content">
+            <div class="about-text">
+                <p>شركة روّاد الصناعة والتجارة، الرائدة في تصنيع أفران الدهان ذات الجودة العالية، وتستخدم أحدث التقنيات والمعايير العالمية في منتجاتها داخل المملكة العربية السعودية. تقدّم الشركة حلولاً متكاملة لمختلف القطاعات الصناعية والتجارية، مع الالتزام بأعلى درجات الجودة والأمان.</p>
+            </div>
+            <div class="about-text">
+                <p>بخبرة تمتد لأكثر من 22 عاماً في تصنيع وصيانة الأفران الحرارية، نجحنا في تنفيذ أكثر من 200 مشروع داخل المملكة لصالح كبرى الشركات والمؤسسات. نلتزم بتقديم خدمات متميزة تفوق توقعات عملائنا من خلال فريق عمل محترف ومؤهل.</p>
+            </div>
+        </div>
+
+        <div class="about-features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-scroll"></i>
+                </div>
+                <h3 class="feature-title">رسالتنا</h3>
+                <p>تقديم حلول مبتكرة عالية الجودة، وتحسين تجربة العملاء عبر منتجات متقدمة وخدمات موثوقة بمعايير أمان وسلامة عالية</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3 class="feature-title">رؤيتنا</h3>
+                <p>أن تكون روّاد الصناعة رائدة الابتكار في المملكة، عبر تقديم خدمات تفوق توقعات العملاء والمساهمة في تطوير الصناعة وتكنولوجيا المستقبل</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <h3 class="feature-title">قيمنا</h3>
+                <p>الجودة، الابتكار، الأمانة، الالتزام، والتميز في خدمة عملائنا</p>
+            </div>
+        </div>
+
+        <div class="counters">
+            <div class="counter-box">
+                <div class="counter-number">200+</div>
+                <div class="counter-label">فرن حراري منفذ</div>
+            </div>
+            <div class="counter-box">
+                <div class="counter-number">22+</div>
+                <div class="counter-label">سنة خبرة</div>
+            </div>
+            <div class="counter-box">
+                <div class="counter-number">50+</div>
+                <div class="counter-label">عميل راضٍ</div>
+            </div>
+            <div class="counter-box">
+                <div class="counter-number">100%</div>
+                <div class="counter-label">جودة مضمونة</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section reveal" id="services">
+        <h2 class="section-title">خدماتنا</h2>
+        <p class="section-subtitle">خدمات صيانة وتركيب شاملة لأفران الدهان الحرارية</p>
+        
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <h3 class="service-title">فك وتركيب الأفران</h3>
+                <p class="service-description">خدمات فك وتركيب احترافية لأفران الدهان بجميع أنواعها وأحجامها مع ضمان السلامة والجودة</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-filter"></i>
+                </div>
+                <h3 class="service-title">تغيير الفلاتر</h3>
+                <p class="service-description">استبدال فلاتر السقف والأرضية والفلاتر الجانبية بقطع غيار أصلية عالية الجودة</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <h3 class="service-title">صيانة حراق الحرارة</h3>
+                <p class="service-description">فحص وصيانة وإصلاح حراقات الحرارة لضمان كفاءة التشغيل والأداء الأمثل</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-fan"></i>
+                </div>
+                <h3 class="service-title">صيانة المراوح والدينامو</h3>
+                <p class="service-description">خدمات صيانة شاملة للمراوح والدينامو وتنظيف مجاري الهواء والتهوية</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <h3 class="service-title">صيانة لوحة التحكم</h3>
+                <p class="service-description">فحص وصيانة لوحات التحكم والتوصيلات الكهربائية وضبط درجات الحرارة</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <h3 class="service-title">صيانة الأبواب والخزانات</h3>
+                <p class="service-description">إصلاح وصيانة أبواب الأفران وخزانات الحرارة لضمان الأمان والكفاءة</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section products-section reveal" id="products">
+        <h2 class="section-title">منتجاتنا</h2>
+        <p class="section-subtitle">منتجات مصنعة محلياً بجودة عالمية</p>
+        
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="product-image">
+           
+                    <img src="/static/img/serves3.png" alt="فرن الدهان"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">فرن الدهان</h3>
+                    <p class="product-description">أفران دهان حرارية بمواصفات عالمية مصممة خصيصاً لتلبية احتياجات مختلف الصناعات</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                     <img src="/static/img/serves4.png" alt="دكت الهواء"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">دكت الهواء</h3>
+                    <p class="product-description">أنظمة دكت هواء متطورة تضمن التوزيع المثالي للهواء داخل الفرن</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                     <img src="/static/img/serves1.png" alt="دكت الهواء"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">دكت الحرارة</h3>
+                    <p class="product-description">أنظمة دكت حرارة عالية الكفاءة لتوزيع الحرارة بشكل متساوٍ ومتجانس</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                     <img src="/static/img/serves2.png" alt="دكت الهواء"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">لوحة التحكم</h3>
+                    <p class="product-description">لوحات تحكم ذكية مجهزة بأحدث التقنيات للتحكم الدقيق في عمليات التشغيل</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                     <img src="/static/img/serves6.png" alt="دكت الهواء"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">قطع الغيار</h3>
+                    <p class="product-description">قطع غيار أصلية وعالية الجودة لضمان استمرارية عمل الأفران بكفاءة</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                     <img src="/static/img/serves5.png" alt="دكت الهواء"> 
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">حلول متكاملة</h3>
+                    <p class="product-description">حلول متكاملة تشمل التصميم والتصنيع والتركيب والصيانة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section reveal" id="projects">
+        <h2 class="section-title">مشاريعنا</h2>
+        <p class="section-subtitle">مشاريع منفذة لكبرى الشركات في المملكة</p>
+        
+        <!-- Projects Carousel -->
+        <div class="projects-carousel-container">
+            <div class="projects-carousel">
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/شركة-التميمي-لتأجير-السيارات.png" alt="شركة إعمار" class="project-img">
+                        <div class="project-number">01</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">قطاع المقاولات</div>
+                        <h3 class="project-name">شركة إعمار للتجارة والمقاولات</h3>
+                        <p class="project-desc">تصنيع وتركيب فرن دهان حراري بمواصفات خاصة مع نظام تحكم متطور</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-fire"></i> فرن حراري</span>
+                            <span class="tag"><i class="fas fa-cog"></i> نظام تحكم</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/شركة-إعمار-للتجارة-و-المقاولات.png" alt="التميمي" class="project-img">
+                        <div class="project-number">02</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">قطاع السيارات</div>
+                        <h3 class="project-name">شركة التميمي لتأجير السيارات</h3>
+                        <p class="project-desc">توريد وتركيب أفران دهان متعددة الأحجام لتلبية احتياجات الصيانة</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-car"></i> سيارات</span>
+                            <span class="tag"><i class="fas fa-toolbox"></i> صيانة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/المتخصصون-المتحدة.png" alt="المتخصصين" class="project-img">
+                        <div class="project-number">03</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">ورش صيانة</div>
+                        <h3 class="project-name">شركة المتخصصين لصيانة السيارات</h3>
+                        <p class="project-desc">تركيب فرن دهان صناعي مع نظام تحكم متقدم وتدريب الفريق</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-wrench"></i> تركيب</span>
+                            <span class="tag"><i class="fas fa-graduation-cap"></i> تدريب</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/شركة-التميمي-لتأجير-السيارات.png" alt="الحوطي" class="project-img">
+                        <div class="project-number">04</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">القطاع الصناعي</div>
+                        <h3 class="project-name">شركة الحوطي المحدودة</h3>
+                        <p class="project-desc">توريد وتركيب وصيانة أفران دهان صناعية بطاقة إنتاجية عالية</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-industry"></i> صناعي</span>
+                            <span class="tag"><i class="fas fa-chart-line"></i> عالي الإنتاجية</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/المتخصصون-المتحدة.png" alt="قطاع السيارات" class="project-img">
+                        <div class="project-number">05</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">متعدد المواقع</div>
+                        <h3 class="project-name">مشاريع قطاع السيارات</h3>
+                        <p class="project-desc">أكثر من 50 مشروع في قطاع صيانة وإصلاح السيارات عبر المملكة</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-map-marked-alt"></i> متعدد المواقع</span>
+                            <span class="tag"><i class="fas fa-award"></i> 50+ مشروع</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-slide">
+                    <div class="project-image-wrapper">
+                        <img src="/static/img/شركة-إعمار-للتجارة-و-المقاولات.png" alt="القطاع الصناعي" class="project-img">
+                        <div class="project-number">06</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">حلول متكاملة</div>
+                        <h3 class="project-name">مشاريع القطاع الصناعي</h3>
+                        <p class="project-desc">حلول متكاملة لمصانع ومنشآت صناعية كبرى في المملكة</p>
+                        <div class="project-tags">
+                            <span class="tag"><i class="fas fa-boxes"></i> متكامل</span>
+                            <span class="tag"><i class="fas fa-building"></i> مصانع</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Arrows -->
+            <button class="carousel-btn prev-btn" onclick="moveCarousel(-1)">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="carousel-btn next-btn" onclick="moveCarousel(1)">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+
+            <!-- Dots Navigation -->
+            <div class="carousel-dots">
+                <span class="dot active" onclick="currentSlide(0)"></span>
+                <span class="dot" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+                <span class="dot" onclick="currentSlide(4)"></span>
+                <span class="dot" onclick="currentSlide(5)"></span>
+            </div>
+        </div>
+
+        <!-- Projects Stats -->
+        <div class="projects-stats">
+            <div class="stat-item">
+                <i class="fas fa-project-diagram"></i>
+                <div class="stat-number">200+</div>
+                <div class="stat-label">مشروع منفذ</div>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-handshake"></i>
+                <div class="stat-number">50+</div>
+                <div class="stat-label">عميل راضٍ</div>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="stat-number">15+</div>
+                <div class="stat-label">مدينة</div>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-clock"></i>
+                <div class="stat-number">100%</div>
+                <div class="stat-label">التزام بالمواعيد</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section why-section reveal">
+        <h2 class="section-title">لماذا تختارنا</h2>
+        <p class="section-subtitle">مميزات تجعلنا الخيار الأمثل لمشروعك</p>
+        
+        <div class="why-grid">
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-medal"></i>
+                </div>
+                <div class="why-content">
+                    <h3>خبرة 22 عاماً</h3>
+                    <p>خبرة طويلة في تصنيع وصيانة أفران الدهان الحرارية بأعلى المعايير</p>
+                </div>
+            </div>
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <div class="why-content">
+                    <h3>جودة مضمونة</h3>
+                    <p>نستخدم أفضل المواد وأحدث التقنيات لضمان جودة منتجاتنا</p>
+                </div>
+            </div>
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="why-content">
+                    <h3>فريق محترف</h3>
+                    <p>فريق عمل مؤهل ومدرب على أعلى مستوى من الكفاءة</p>
+                </div>
+            </div>
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="why-content">
+                    <h3>دعم فني متواصل</h3>
+                    <p>خدمة عملاء ودعم فني على مدار الساعة لضمان رضاك</p>
+                </div>
+            </div>
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="why-content">
+                    <h3>أسعار تنافسية</h3>
+                    <p>أفضل الأسعار في السوق مع ضمان الجودة والكفاءة</p>
+                </div>
+            </div>
+            <div class="why-item">
+                <div class="why-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="why-content">
+                    <h3>التزام بالمواعيد</h3>
+                    <p>نلتزم بمواعيد التسليم والصيانة المتفق عليها</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section clients-section reveal">
+        <h2 class="section-title">عملاؤنا</h2>
+        <p class="section-subtitle">نفخر بثقة عملائنا وشركائنا</p>
+        
+        <div class="clients-grid">
+            <div class="client-box">
+                <img src="/static/img/Asset-12.png" alt="عبداللطيف جميل - تويوتا">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-13.png" alt="مركز نايف - BMW">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-14.png" alt="شركة ألوان الدهانات">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-15.svg" alt="International Paints">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-18.png" alt="عبدالله هاشم - هوندا">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-20.png" alt="السعودية للخدمات الأرضية">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/Asset-21.png" alt="الهيئة الملكية بالجبيل">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/شركة-إعمار-للتجارة-و-المقاولات.png" alt="إعمار للتجارة والمقاولات">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/شركة-التميمي-لتأجير-السيارات.png" alt="التميمي لتأجير السيارات">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/المتخصصون-المتحدة.png" alt="المتخصصين للصيانة">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/10-scaled.jpg" alt="شركة الحوطي المحدودة">
+            </div>
+            <div class="client-box">
+                <img src="/static/img/FULL-LOGO-NAVY.png" alt="وغيرهم الكثير">
+            </div>
+        </div>
+    </section>
+
+    <section class="section maintenance-section reveal">
+        <h2 class="section-title">عقود الصيانة</h2>
+        <p class="section-subtitle">حلول صيانة شاملة لضمان استمرارية وكفاءة أفرانكم</p>
+        
+        <div class="maintenance-content">
+            <div class="maintenance-box">
+                <h3>
+                    <i class="fas fa-tasks"></i>
+                    نطاق الخدمة
+                </h3>
+                <ul>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        استبدال فلاتر السقف والأرضية والجانبية
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        تنظيف مجاري الهواء والفتحات
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        فحص واستبدال قطع الغيار التالفة
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        فحص عمل مجاري التهوية وضغط الهواء
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        فحص وضبط درجة الحرارة
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        تنظيف وصيانة المراوح
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        فحص واستبدال المصابيح
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        فحص لوحة التحكم والتوصيلات الكهربائية
+                    </li>
+                </ul>
+            </div>
+            <div class="maintenance-box">
+                <h3>
+                    <i class="fas fa-star"></i>
+                    فوائد العقود
+                </h3>
+                <ul>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        الحد من الأعطال المفاجئة وتقليل التوقفات
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        الالتزام بمعايير السلامة والجودة
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        تحسين الكفاءة التشغيلية للأفران
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        تقليل استهلاك الطاقة وخفض التكاليف
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        زيادة الإنتاجية وتحسين جودة المنتج
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        إطالة العمر الافتراضي للأفران
+                    </li>
+                    <li>
+                        <i class="fas fa-check"></i>
+                        دعم فني سريع ومتخصص
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="maintenance-cta">
+            <a href="#contact" class="btn btn-primary">
+                <i class="fas fa-file-contract"></i>
+                طلب عقد صيانة
+            </a>
+        </div>
+    </section>
+
+    <section class="section contact-section reveal" id="contact">
+        <h2 class="section-title">تواصل معنا</h2>
+        <p class="section-subtitle">نسعد بخدمتكم والرد على استفساراتكم</p>
+        
+        <div class="contact-container">
+            <form class="contact-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> الاسم الكامل</label>
+                    <input type="text" placeholder="أدخل اسمك الكامل">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> رقم الهاتف</label>
+                    <input type="tel" placeholder="أدخل رقم هاتفك">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                    <input type="email" placeholder="أدخل بريدك الإلكتروني">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment-dots"></i> الرسالة</label>
+                    <textarea placeholder="اكتب رسالتك هنا"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-paper-plane"></i>
+                    إرسال الرسالة
+                </button>
+            </form>
+
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>الهاتف</h4>
+                        <p>+966 XX XXX XXXX</p>
+                        <p>+966 XX XXX XXXX</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>البريد الإلكتروني</h4>
+                        <p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="aec7c0c8c1eedccfd9cfca83c7c0cadbdddadcd780ddcf">[email&#160;protected]</a></p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>العنوان</h4>
+                        <p>المملكة العربية السعودية</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3624.3076543770344!2d46.7241!3d24.7136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDQyJzQ5LjAiTiA0NsKwNDMnMjYuOCJF!5e0!3m2!1sar!2ssa!4v1234567890123!5m2!1sar!2ssa" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+            <div class="map-overlay">
+                <div class="map-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h4>موقعنا على الخريطة</h4>
+                    <p>المملكة العربية السعودية</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>روّاد الصناعة والتجارة</h3>
+                <p>الرائدة في تصنيع أفران الدهان الحرارية في المملكة العربية السعودية. خبرة 22 عاماً في تقديم حلول صناعية متكاملة</p>
+                <div class="social-icons">
+                    <div class="social-icon"><i class="fab fa-facebook-f"></i></div>
+                    <div class="social-icon"><i class="fab fa-instagram"></i></div>
+                    <div class="social-icon"><i class="fab fa-twitter"></i></div>
+                    <div class="social-icon"><i class="fab fa-linkedin-in"></i></div>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="#hero"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="#about"><i class="fas fa-info-circle"></i> من نحن</a></li>
+                    <li><a href="#services"><i class="fas fa-concierge-bell"></i> خدماتنا</a></li>
+                    <li><a href="#products"><i class="fas fa-box-open"></i> منتجاتنا</a></li>
+                    <li><a href="#projects"><i class="fas fa-project-diagram"></i> مشاريعنا</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>الخدمات</h3>
+                <ul class="footer-links">
+                    <li><a href="#services"><i class="fas fa-tools"></i> فك وتركيب الأفران</a></li>
+                    <li><a href="#services"><i class="fas fa-filter"></i> تغيير الفلاتر</a></li>
+                    <li><a href="#services"><i class="fas fa-fire"></i> صيانة حراق الحرارة</a></li>
+                    <li><a href="#services"><i class="fas fa-fan"></i> صيانة المراوح</a></li>
+                    <li><a href="#services"><i class="fas fa-shield-alt"></i> عقود الصيانة</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><i class="fas fa-phone"></i> +966 XX XXX XXXX</li>
+                    <li><i class="fas fa-envelope"></i> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6f060109002f1d0e180e0b4206010b1a1c1b1d16411c0e">[email&#160;protected]</a></li>
+                    <li><i class="fas fa-map-marker-alt"></i> المملكة العربية السعودية</li>
+                    <li><i class="fas fa-clock"></i> السبت - الخميس: 8 صباحاً - 5 مساءً</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p><i class="fas fa-copyright"></i> 2024 جميع الحقوق محفوظة | روّاد الصناعة والتجارة</p>
+        </div>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        const reveals = document.querySelectorAll('.reveal');
+        
+        function revealOnScroll() {
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    navLinks.classList.remove('active');
+                }
+            });
+        });
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-number');
+            counters.forEach(counter => {
+                const target = parseInt(counter.innerText);
+                const duration = 2000;
+                const increment = target / (duration / 16);
+                let current = 0;
+
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = Math.floor(current) + '+';
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target + '+';
+                    }
+                };
+
+                const counterTop = counter.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (counterTop < windowHeight - 100 && !counter.classList.contains('animated')) {
+                    counter.classList.add('animated');
+                    updateCounter();
+                }
+            });
+        }
+
+        window.addEventListener('scroll', animateCounters);
+        animateCounters();
+
+        // Projects Carousel Functionality
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.project-slide');
+        const dots = document.querySelectorAll('.dot');
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+
+            if (index >= slides.length) {
+                currentSlideIndex = 0;
+            } else if (index < 0) {
+                currentSlideIndex = slides.length - 1;
+            } else {
+                currentSlideIndex = index;
+            }
+
+            slides[currentSlideIndex].classList.add('active');
+            dots[currentSlideIndex].classList.add('active');
+        }
+
+        function moveCarousel(direction) {
+            showSlide(currentSlideIndex + direction);
+        }
+
+        function currentSlide(index) {
+            showSlide(index);
+        }
+
+        // Auto-play carousel every 5 seconds
+        setInterval(() => {
+            moveCarousel(1);
+        }, 5000);
+
+        // Initialize first slide
+        showSlide(0);
+
+    </script>
